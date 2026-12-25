@@ -1,0 +1,251 @@
+:root {
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #f7f7f9;
+  --surface-hover: #ececef;
+  --sidebar: #f5f5f7;
+  --text: #1f1f1f;
+  --muted: #737373;
+  --line: #e5e5e9;
+  --brand: #6e71d8;
+  --brand-soft: #ecebfa;
+  --brand-text: #ffffff;
+  --accent: #d9a12b;
+  --danger: #c4314b;
+  --success: #107c41;
+  --warning: #d9822b;
+  --error: #c4314b;
+  --shadow: 0 8px 28px rgb(20 20 40 / 14%);
+  --main-bg: #6e71d8;
+  --main-bg-2: #7f82e3;
+  --main-text: #ffffff;
+  --main-muted: rgb(255 255 255 / 74%);
+  --radius-card: 8px;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #191a20;
+  --surface: #24252c;
+  --surface-2: #2b2c34;
+  --surface-hover: #33343d;
+  --sidebar: #202127;
+  --text: #eeeff2;
+  --muted: #a6a7b2;
+  --line: #373842;
+  --brand: #8f93ea;
+  --brand-soft: #34365a;
+  --brand-text: #14151c;
+  --accent: #f0ad5c;
+  --danger: #ff8497;
+  --success: #60c894;
+  --warning: #f0ad5c;
+  --error: #ff8497;
+  --shadow: 0 8px 28px rgb(0 0 0 / 40%);
+  --main-bg: #34365a;
+  --main-bg-2: #3d3f68;
+  --main-text: #f3f3f8;
+  --main-muted: rgb(243 243 248 / 70%);
+  --radius-card: 8px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Inter, system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a {
+  color: var(--brand);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand) 85%, #000 15%);
+}
+
+.btn-danger {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.field {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+textarea.field {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.chip-warning {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--accent);
+}
+
+.chip-brand {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 650ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}

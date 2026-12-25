@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Daymark - Tasks</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#6e71d8">
+    <meta name="description" content="A simple task manager.">
+    <meta name="app-build" content="2026-12-23-api-only">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('mydoto-theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {
+        /* Theme persistence is optional. */
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

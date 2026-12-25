@@ -1,0 +1,109 @@
+<main class="auth-shell">
+  <section class="intro">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M6 17.5 13 24 26 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Daymark</span>
+    </div>
+    <h1>Your tasks, wherever you are.</h1>
+    <p>Sign in to manage your tasks.</p>
+  </section>
+
+  <section class="auth-card card" aria-labelledby="auth-heading">
+    <div class="auth-tabs" role="tablist" aria-label="Authentication">
+      <a
+        role="tab"
+        class="auth-tab"
+        routerLink="/login"
+        [class.active]="isLogin()"
+        [attr.aria-selected]="isLogin()"
+      >
+        Sign in
+      </a>
+      <a
+        role="tab"
+        class="auth-tab"
+        routerLink="/register"
+        [class.active]="!isLogin()"
+        [attr.aria-selected]="!isLogin()"
+        data-testid="auth-show-register"
+      >
+        Create account
+      </a>
+    </div>
+
+    <h2 id="auth-heading">{{ isLogin() ? 'Sign in' : 'Create account' }}</h2>
+
+    @if (errorText()) {
+      <p class="error" role="alert">{{ errorText() }}</p>
+    }
+
+    <form (submit)="submitForm($event)">
+      @if (!isLogin()) {
+        <div class="field-group">
+          <label for="auth-display-name">Display name</label>
+          <input
+            id="auth-display-name"
+            class="field"
+            type="text"
+            autocomplete="nickname"
+            maxlength="200"
+            data-testid="auth-display-name"
+            [value]="displayName()"
+            (input)="onDisplayName($event)"
+            required
+          >
+        </div>
+      }
+
+      <div class="field-group">
+        <label for="auth-email">Email</label>
+        <input
+          id="auth-email"
+          class="field"
+          type="email"
+          autocomplete="username"
+          maxlength="320"
+          data-testid="auth-email"
+          [value]="email()"
+          (input)="onEmail($event)"
+          required
+        >
+      </div>
+
+      <div class="field-group">
+        <label for="auth-password">Password</label>
+        <input
+          id="auth-password"
+          class="field"
+          type="password"
+          [attr.autocomplete]="isLogin() ? 'current-password' : 'new-password'"
+          [attr.minlength]="isLogin() ? null : 8"
+          maxlength="128"
+          data-testid="auth-password"
+          [value]="password()"
+          (input)="onPassword($event)"
+          required
+        >
+        @if (!isLogin()) {
+          <p class="hint">At least 8 characters.</p>
+        }
+      </div>
+
+      <div class="actions">
+        @if (isLogin()) {
+          <button class="btn btn-primary" type="submit" data-testid="auth-login" [disabled]="busy()">
+            {{ busy() ? 'Please wait.' : 'Sign in' }}
+          </button>
+          <a class="btn" routerLink="/register" data-testid="auth-register-switch">Create account</a>
+        } @else {
+          <button class="btn btn-primary" type="submit" data-testid="auth-register" [disabled]="busy()">
+            {{ busy() ? 'Please wait.' : 'Create account' }}
+          </button>
+          <a class="btn" routerLink="/login" data-testid="auth-login-switch">Back to sign in</a>
+        }
+      </div>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,144 @@
+<div class="scrim" aria-hidden="true" (click)="close()"></div>
+
+<aside class="editor" role="dialog" aria-modal="true" aria-labelledby="editor-heading" tabindex="-1" (keydown.escape)="close()">
+  @if (taskItem(); as item) {
+    <div class="editor-top">
+      <button class="icon-btn close" type="button" data-testid="task-editor-close" aria-label="Close task editor" (click)="close()">×</button>
+    </div>
+
+    <div class="editor-scroll">
+      <section class="card head-card">
+        <div class="title-row">
+          <button
+            class="check"
+            type="button"
+            role="checkbox"
+            [attr.aria-checked]="item.isCompleted"
+            [attr.aria-label]="(item.isCompleted ? 'Reopen ' : 'Complete ') + item.title"
+            (click)="task.setCompleted(item.id, !item.isCompleted)"
+          >
+            <span aria-hidden="true">{{ item.isCompleted ? '✓' : '' }}</span>
+          </button>
+          <input
+            #titleInput
+            class="title-input"
+            type="text"
+            id="editor-heading"
+            aria-label="Task title"
+            data-testid="task-editor-title"
+            [value]="title()"
+            (input)="onTitle($event)"
+          >
+          <button
+            class="icon-btn star"
+            type="button"
+            [class.on]="important()"
+            [attr.aria-pressed]="important()"
+            [attr.aria-label]="important() ? 'Remove importance' : 'Mark important'"
+            title="Important"
+            (click)="toggleImportant()"
+          >{{ important() ? '★' : '☆' }}</button>
+        </div>
+
+        <div class="step-add">
+          <span class="step-plus" aria-hidden="true">＋</span>
+          <input
+            class="inline-add"
+            type="text"
+            placeholder="Add a step"
+            aria-label="New checklist step"
+            [value]="newStep()"
+            (input)="onNewStep($event)"
+            (keydown.enter)="addStep()"
+          >
+          @if (stepProgress().total > 0) {
+            <span class="chip">{{ stepProgress().done }}/{{ stepProgress().total }}</span>
+          }
+        </div>
+
+        @if (steps().length > 0) {
+          <ul class="steps-list">
+            @for (step of steps(); track step.id) {
+              <li class="step">
+                <input
+                  class="step-check"
+                  type="checkbox"
+                  [checked]="step.isCompleted"
+                  [attr.aria-label]="'Complete step ' + step.title"
+                  (change)="toggleStep(step)"
+                >
+                <input
+                  class="step-title"
+                  type="text"
+                  aria-label="Checklist step title"
+                  [value]="step.title"
+                  (change)="onStepTitle(step, $event)"
+                >
+                <button class="icon-btn danger" type="button" [attr.aria-label]="'Delete step ' + step.title" (click)="deleteStep(step.id)">×</button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card">
+        <label class="row-toggle">
+          <input type="checkbox" [checked]="myDay()" (change)="onMyDay($event)">
+          <span class="row-icon sun" aria-hidden="true">☀</span>
+          <span class="row-label">Add to My Day</span>
+        </label>
+      </section>
+
+      <section class="card rows">
+        <div class="row">
+          <span class="row-icon" aria-hidden="true">⏰</span>
+          <span class="row-label">Remind me</span>
+          <div class="row-values">
+            <input class="row-input" type="date" aria-label="Reminder date" [value]="reminderDate()" (change)="onReminderDate($event)">
+            <input class="row-input" type="time" aria-label="Reminder time" [value]="reminderTime()" (change)="onReminderTime($event)">
+            @if (reminderDate()) {
+              <button class="icon-btn" type="button" aria-label="Clear reminder" (click)="clearReminder()">×</button>
+            }
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-icon" aria-hidden="true">▦</span>
+          <span class="row-label">Due date</span>
+          <div class="row-values">
+            <input class="row-input" type="date" aria-label="Due date" [value]="dueDate()" (change)="onDue($event)">
+            @if (dueDate()) {
+              <button class="icon-btn" type="button" aria-label="Clear due date" (click)="clearDue()">×</button>
+            }
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-icon" aria-hidden="true">☰</span>
+          <span class="row-label">List</span>
+          <select class="row-input list-select" aria-label="List" data-testid="task-editor-list" (change)="onList($event)">
+            @for (list of lists(); track list.id) {
+              <option [value]="list.id" [selected]="list.id === listId()">{{ list.name }}</option>
+            }
+          </select>
+        </div>
+      </section>
+
+      <section class="card notes-card">
+        <textarea class="notes" placeholder="Add note" aria-label="Notes" [value]="notes()" (input)="onNotes($event)"></textarea>
+      </section>
+    </div>
+
+    <footer class="editor-foot">
+      <div class="foot-actions">
+        <button class="icon-btn danger" type="button" aria-label="Delete task" title="Delete task" (click)="deleteTask()">🗑</button>
+        <button class="btn btn-primary" type="button" data-testid="task-editor-save" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Saving...' : 'Done' }}
+        </button>
+      </div>
+      @if (saveError()) {
+        <p class="save-error" role="alert">{{ saveError() }}</p>
+      }
+    </footer>
+  }
+</aside>

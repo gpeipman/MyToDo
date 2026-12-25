@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyToDo.Api/MyToDo.Api.csproj" />
+    <Project Path="src/MyToDo.Application/MyToDo.Application.csproj" />
+    <Project Path="src/MyToDo.Domain/MyToDo.Domain.csproj" />
+    <Project Path="src/MyToDo.Infrastructure/MyToDo.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MyToDo.UnitTests/MyToDo.UnitTests.csproj" />
+  </Folder>
+</Solution>

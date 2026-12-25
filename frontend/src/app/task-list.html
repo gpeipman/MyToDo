@@ -1,0 +1,177 @@
+<section class="task-area" aria-labelledby="view-title">
+  <header class="area-header">
+    <div class="heading">
+      <h1 id="view-title">{{ headerTitle() }}</h1>
+      <p class="muted">{{ headerDetail() }}</p>
+    </div>
+    <div class="tools">
+      <label class="sort-wrap">
+        <span class="visually-hidden">Sort tasks</span>
+        <select class="sort-select" [value]="sortMode()" (change)="onSort($event)">
+          <option value="my-order">My order</option>
+          <option value="due-date">Due date</option>
+          <option value="importance">Importance</option>
+          <option value="alphabetical">Alphabetical</option>
+          <option value="created">Recently added</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  @if (activeTasks().length === 0 && completedTasks().length === 0) {
+    <div class="empty-state">
+      <div class="empty-illustration" aria-hidden="true">✓</div>
+      <h2>Nothing here yet</h2>
+      <p class="empty-text">
+        @if (searchValue()) {
+          Try a different search term.
+        } @else {
+          Add your first task below and it will appear here.
+        }
+      </p>
+    </div>
+  }
+
+  @if (activeTasks().length > 0) {
+    <h2 class="group-title">Active <span class="chip">{{ activeTasks().length }}</span></h2>
+    <ul class="task-list" [class.reorder-enabled]="canReorder()">
+      @for (task of activeTasks(); track task.id) {
+        <li
+          class="task-row"
+          data-testid="task-row"
+          [class.completed]="task.isCompleted"
+          [class.dragging]="draggingId() === task.id"
+          [class.drag-over]="dragOverId() === task.id"
+          [attr.draggable]="canReorder() ? 'true' : null"
+          (dragstart)="onDragStart($event, task)"
+          (dragover)="onDragOver($event, task)"
+          (dragleave)="onDragLeave(task)"
+          (drop)="onDrop($event, task)"
+          (dragend)="onDragEnd()"
+        >
+          <span class="drag-handle" aria-hidden="true" [attr.title]="canReorder() ? 'Drag to reorder' : null">⋮⋮</span>
+          <button
+            class="check"
+            type="button"
+            role="checkbox"
+            data-testid="task-checkbox"
+            [attr.aria-checked]="task.isCompleted ? 'true' : (isPartial(task.id) ? 'mixed' : 'false')"
+            [attr.aria-busy]="isBusy(task.id)"
+            [attr.aria-label]="(task.isCompleted ? 'Reopen ' : 'Complete ') + task.title"
+            (click)="toggleComplete(task)"
+          >
+            @if (isBusy(task.id)) {
+              <span class="spinner" aria-hidden="true"></span>
+            } @else if (task.isCompleted) {
+              <span aria-hidden="true">✓</span>
+            } @else if (isPartial(task.id)) {
+              <span aria-hidden="true">−</span>
+            }
+          </button>
+
+          <div class="task-main">
+            <button class="task-title" type="button" data-testid="task-title" (click)="open(task)">
+              {{ task.title }}
+            </button>
+            @if (task.notes) {
+              <p class="notes-preview">{{ task.notes }}</p>
+            }
+            <div class="badges">
+              @if (task.dueAtUtc) {
+                <span class="chip" [class.chip-warning]="isOverdue(task)">
+                  <span aria-hidden="true">▦</span> {{ dueLabel(task) }}
+                </span>
+              }
+              @if (task.reminderAtUtc) {
+                <span class="chip">
+                  <span aria-hidden="true">♧</span> {{ reminderLabel(task) }}
+                </span>
+              }
+              @if (progressFor(task.id).total > 0) {
+                <span class="chip">
+                  <span aria-hidden="true">☑</span> {{ progressFor(task.id).done }}/{{ progressFor(task.id).total }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <button
+              class="icon-btn sun"
+              type="button"
+              [class.on]="task.myDay"
+              [attr.aria-pressed]="task.myDay"
+              [attr.aria-label]="(task.myDay ? 'Remove from My Day: ' : 'Add to My Day: ') + task.title"
+              title="My Day"
+              (click)="toggleMyDay(task)"
+            >☀</button>
+            <button
+              class="icon-btn danger"
+              type="button"
+              data-testid="task-delete"
+              [attr.aria-label]="'Delete ' + task.title"
+              title="Delete task"
+              (click)="remove(task)"
+            >×</button>
+            <button
+              class="icon-btn star"
+              type="button"
+              [class.on]="task.isImportant"
+              [attr.aria-pressed]="task.isImportant"
+              [attr.aria-label]="(task.isImportant ? 'Remove importance from ' : 'Mark important: ') + task.title"
+              title="Important"
+              (click)="toggleImportant(task)"
+            >{{ task.isImportant ? '★' : '☆' }}</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (completedTasks().length > 0) {
+    <h2 class="group-title completed-title">Completed <span class="chip">{{ completedTasks().length }}</span></h2>
+    <ul class="task-list completed-list">
+      @for (task of completedTasks(); track task.id) {
+        <li class="task-row completed" data-testid="task-row">
+          <button
+            class="check"
+            type="button"
+            role="checkbox"
+            data-testid="task-checkbox"
+            aria-checked="true"
+            [attr.aria-busy]="isBusy(task.id)"
+            [attr.aria-label]="'Reopen ' + task.title"
+            (click)="toggleComplete(task)"
+          >
+            @if (isBusy(task.id)) {
+              <span class="spinner" aria-hidden="true"></span>
+            } @else {
+              <span aria-hidden="true">✓</span>
+            }
+          </button>
+          <div class="task-main">
+            <button class="task-title" type="button" data-testid="task-title" (click)="open(task)">{{ task.title }}</button>
+          </div>
+          <div class="row-actions">
+            <button class="icon-btn danger" type="button" data-testid="task-delete" [attr.aria-label]="'Delete ' + task.title" (click)="remove(task)">×</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="quick-add">
+    <span class="plus" aria-hidden="true">＋</span>
+    <input
+      class="add-input"
+      type="text"
+      placeholder="Add a task and press Enter"
+      aria-label="Add a task"
+      data-testid="add-task"
+      [value]="addTitle()"
+      (input)="onAddInput($event)"
+      (keydown.enter)="addTask()"
+    >
+    <button class="btn btn-primary add-btn" type="button" [disabled]="!addTitle().trim()" (click)="addTask()">Add</button>
+  </div>
+</section>

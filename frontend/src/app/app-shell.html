@@ -1,0 +1,38 @@
+<div class="shell" [class.sidebar-open]="sidebarOpen()">
+  <aside class="sidebar" aria-label="Navigation">
+    <app-sidebar (navigated)="closeSidebar()"></app-sidebar>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <button class="backdrop" type="button" aria-label="Close navigation" (click)="closeSidebar()"></button>
+  }
+
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn menu" type="button" [attr.aria-expanded]="sidebarOpen()" aria-label="Ava menüü" title="Menüü" (click)="toggleSidebar()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <div class="brand" aria-label="Daymark">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 17.5 13 24 26 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Daymark</span>
+      </div>
+
+      <button class="icon-btn theme-toggle" type="button" [attr.aria-label]="isDark() ? 'Lülitu heledale teemale' : 'Lülitu tumedale teemale'" [attr.title]="isDark() ? 'Hele teema' : 'Tume teema'" (click)="toggleTheme()">
+        <span aria-hidden="true">{{ isDark() ? '☀' : '☾' }}</span>
+      </button>
+    </header>
+
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+
+@if (editor.item()) {
+  <app-task-editor></app-task-editor>
+}
