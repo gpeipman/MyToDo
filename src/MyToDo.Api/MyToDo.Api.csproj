@@ -7,6 +7,7 @@
     <UserSecretsId>0a414deb-26be-4c6c-99c7-31d56229fb31</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Gpf.SimpleCQRS" Version="0.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
