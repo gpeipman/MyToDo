@@ -1,32 +1,32 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyToDo.Application.Cqrs;
 using MyToDo.Application.Dtos;
 using MyToDo.Application.Lists;
+using SimpleCQRS;
 
 namespace MyToDo.Api.Controllers;
 
 [ApiController]
 [Authorize]
 [Route("api/lists")]
-public sealed class ListsController(ISender sender) : ControllerBase
+public sealed class ListsController(IDispatcher dispatcher) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ListPayload>>> Get(CancellationToken cancellationToken) =>
-        Ok(await sender.Send(new GetListsQuery(), cancellationToken));
+        Ok(await dispatcher.Dispatch(new GetListsQuery(), cancellationToken));
 
     [HttpPost]
     public async Task<ActionResult<ListPayload>> Create([FromBody] CreateListRequest request, CancellationToken cancellationToken) =>
-        Ok(await sender.Send(new CreateListCommand(request), cancellationToken));
+        Ok(await dispatcher.Dispatch(new CreateListCommand(request), cancellationToken));
 
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ListPayload>> Update(Guid id, [FromBody] UpdateListRequest request, CancellationToken cancellationToken) =>
-        Ok(await sender.Send(new UpdateListCommand(id, request), cancellationToken));
+        Ok(await dispatcher.Dispatch(new UpdateListCommand(id, request), cancellationToken));
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await sender.Send(new DeleteListCommand(id), cancellationToken);
+        await dispatcher.Dispatch(new DeleteListCommand(id), cancellationToken);
         return NoContent();
     }
 }

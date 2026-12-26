@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyToDo.Application.Abstractions;
 using MyToDo.Application.Common;
-using MyToDo.Application.Cqrs;
+using SimpleCQRS;
 using MyToDo.Application.Dtos;
 
 namespace MyToDo.Application.Auth;
