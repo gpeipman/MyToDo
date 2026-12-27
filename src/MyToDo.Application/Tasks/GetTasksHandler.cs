@@ -22,26 +22,38 @@ public sealed class GetTasksHandler(IAppDbContext db, ICurrentUserService curren
 
         // Ownership and every filter run in the database, so only matching rows are loaded.
         var query = db.Tasks.AsNoTracking()
-            .Where(t => t.OwnerId == currentUser.UserId && t.DeletedAtUtc == null);
+            .Where(t => t.OwnerId == currentUser.UserId);
 
-        if (listId.HasValue) query = query.Where(t => t.ListId == listId.Value);
-
-        query = request.View?.ToLowerInvariant() switch
+        // For delta sync return changed records (including soft-deleted) without view/search filtering.
+        // For normal reads keep existing behavior and hide deleted records.
+        if (request.ChangedSinceUtc.HasValue)
         {
-            "my-day" or "myday" => query.Where(t => t.MyDay),
-            "important" => query.Where(t => t.IsImportant),
-            "planned" => query.Where(t => t.DueAtUtc != null),
-            "completed" => query.Where(t => t.IsCompleted),
-            "all" or null or "" => query,
-            _ => throw new BadRequestException("Unknown task view.")
-        };
-
-        if (!string.IsNullOrWhiteSpace(request.Search))
+            var sinceUtc = DateTime.SpecifyKind(request.ChangedSinceUtc.Value, DateTimeKind.Utc);
+            query = query.Where(t => t.UpdatedAtUtc >= sinceUtc);
+        }
+        else
         {
-            var term = request.Search.Trim();
-            query = query.Where(t =>
-                t.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                t.Notes.Contains(term, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(t => t.DeletedAtUtc == null);
+
+            if (listId.HasValue) query = query.Where(t => t.ListId == listId.Value);
+
+            query = request.View?.ToLowerInvariant() switch
+            {
+                "my-day" or "myday" => query.Where(t => t.MyDay),
+                "important" => query.Where(t => t.IsImportant),
+                "planned" => query.Where(t => t.DueAtUtc != null),
+                "completed" => query.Where(t => t.IsCompleted),
+                "all" or null or "" => query,
+                _ => throw new BadRequestException("Unknown task view.")
+            };
+
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var term = request.Search.Trim();
+                query = query.Where(t =>
+                    t.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    t.Notes.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         var tasks = await query.ToListAsync(cancellationToken);

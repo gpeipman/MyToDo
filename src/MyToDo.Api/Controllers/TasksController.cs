@@ -15,8 +15,8 @@ public sealed class TasksController(IDispatcher dispatcher) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<TaskPayload>>> Get(
         [FromQuery] string? listId, [FromQuery] string? view, [FromQuery] string? search,
-        [FromQuery] string? sort, CancellationToken cancellationToken) =>
-        Ok(await dispatcher.Dispatch(new AppTasks.GetTasksQuery(listId, view, search, sort), cancellationToken));
+        [FromQuery] string? sort, [FromQuery] DateTime? changedSinceUtc, CancellationToken cancellationToken) =>
+        Ok(await dispatcher.Dispatch(new AppTasks.GetTasksQuery(listId, view, search, sort, changedSinceUtc), cancellationToken));
 
     [HttpPost]
     public async Task<ActionResult<TaskPayload>> Create([FromBody] CreateTaskRequest request, CancellationToken cancellationToken) =>

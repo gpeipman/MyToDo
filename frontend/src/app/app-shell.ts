@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AppState } from './core/app-state';
 import { AuthService } from './core/auth-service';
@@ -15,7 +15,7 @@ import { setSignalValue, themeOf } from './app-adapters';
   styleUrl: './app-shell.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppShell {
+export class AppShell implements OnDestroy {
   protected readonly state = inject(AppState);
   protected readonly auth = inject(AuthService);
   protected readonly task = inject(TaskService);
@@ -24,13 +24,22 @@ export class AppShell {
 
   protected readonly sidebarOpen = signal(false);
   protected readonly isDark = computed(() => themeOf(this.state.theme()) === 'dark');
+  private syncTimerId: ReturnType<typeof setInterval> | null = null;
+  private readonly onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') void this.refreshFromServer('focus');
+  };
+  private readonly onWindowFocus = () => void this.refreshFromServer('focus');
+  private readonly onPageShow = () => void this.refreshFromServer('focus');
 
   constructor() {
     const savedTheme = this.readSavedTheme();
     if (savedTheme) setSignalValue(this.state.theme, savedTheme);
     this.applyTheme(this.state.theme());
 
-    this.auth.setSessionExpiredHandler(() => void this.router.navigate(['/login']));
+    this.auth.setSessionExpiredHandler(() => {
+      this.stopAutoSync();
+      void this.router.navigate(['/login']);
+    });
     void this.loadSessionAndData();
   }
 
@@ -43,7 +52,7 @@ export class AppShell {
     this.applyTheme(next);
   }
 
-  /** One straightforward flow: restore session, then read lists and tasks once from the API. */
+  /** One straightforward flow: restore session, then read lists/tasks/subtasks once from the API. */
   private async loadSessionAndData(): Promise<void> {
     await this.auth.init();
     if (!this.auth.hasValidToken()) {
@@ -60,9 +69,45 @@ export class AppShell {
     setSignalValue(this.state.activeUserId, session.userId);
     try {
       await this.task.load(session.userId);
+      this.startAutoSync();
     } catch {
-      // Error is exposed by TaskService; no automatic retry loop.
+      // Initial load failed; keep UI state and retry on next interval/focus.
+      this.startAutoSync();
     }
+  }
+
+  private startAutoSync(): void {
+    if (this.syncTimerId) return;
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    window.addEventListener('focus', this.onWindowFocus);
+    window.addEventListener('pageshow', this.onPageShow);
+    this.syncTimerId = setInterval(() => {
+      void this.refreshFromServer('interval');
+    }, 30000);
+  }
+
+  private stopAutoSync(): void {
+    if (this.syncTimerId) {
+      clearInterval(this.syncTimerId);
+      this.syncTimerId = null;
+    }
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    window.removeEventListener('focus', this.onWindowFocus);
+    window.removeEventListener('pageshow', this.onPageShow);
+  }
+
+  private async refreshFromServer(reason: 'interval' | 'focus'): Promise<void> {
+    if (!this.auth.hasValidToken() || !this.task.userId) return;
+    try {
+      await this.task.refresh({ delta: true, requestedAtMs: Date.now() });
+    } catch {
+      // Preserve current UI state; next interval/focus will retry.
+      if (reason === 'focus') return;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.stopAutoSync();
   }
 
   private applyTheme(theme: 'light' | 'dark'): void {

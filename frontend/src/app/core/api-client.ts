@@ -39,17 +39,23 @@ export class ApiClient {
     return this.request<AuthResponse>('POST', '/api/auth/login', input, false);
   }
 
-  getLists(): Promise<any[]> { return this.request<any[]>('GET', '/api/lists'); }
+  getLists(params?: { changedSinceUtc?: string }): Promise<any[]> {
+    const q = new URLSearchParams();
+    if (params?.changedSinceUtc) q.set('changedSinceUtc', params.changedSinceUtc);
+    const suffix = q.toString() ? `?${q}` : '';
+    return this.request<any[]>('GET', `/api/lists${suffix}`);
+  }
   createList(body: any): Promise<any> { return this.request<any>('POST', '/api/lists', body); }
   updateList(id: string, body: any): Promise<any> { return this.request<any>('PUT', `/api/lists/${id}`, body); }
   deleteList(id: string): Promise<void> { return this.request<void>('DELETE', `/api/lists/${id}`); }
 
-  getTasks(params?: { listId?: string; view?: string; search?: string; sort?: string }): Promise<any[]> {
+  getTasks(params?: { listId?: string; view?: string; search?: string; sort?: string; changedSinceUtc?: string }): Promise<any[]> {
     const q = new URLSearchParams();
     if (params?.listId) q.set('listId', params.listId);
     if (params?.view) q.set('view', params.view);
     if (params?.search) q.set('search', params.search);
     if (params?.sort) q.set('sort', params.sort);
+    if (params?.changedSinceUtc) q.set('changedSinceUtc', params.changedSinceUtc);
     const suffix = q.toString() ? `?${q}` : '';
     return this.request<any[]>('GET', `/api/tasks${suffix}`);
   }
@@ -60,6 +66,12 @@ export class ApiClient {
   reopenTask(id: string): Promise<any> { return this.request<any>('POST', `/api/tasks/${id}/reopen`, {}); }
   moveTask(id: string, listId: string): Promise<any> { return this.request<any>('POST', `/api/tasks/${id}/move`, { listId }); }
 
+  getSubtasks(params?: { changedSinceUtc?: string }): Promise<any[]> {
+    const q = new URLSearchParams();
+    if (params?.changedSinceUtc) q.set('changedSinceUtc', params.changedSinceUtc);
+    const suffix = q.toString() ? `?${q}` : '';
+    return this.request<any[]>('GET', `/api/subtasks${suffix}`);
+  }
   addStep(taskId: string, body: any): Promise<any> { return this.request<any>('POST', `/api/tasks/${taskId}/steps`, body); }
   updateStep(taskId: string, stepId: string, body: any): Promise<any> { return this.request<any>('PUT', `/api/tasks/${taskId}/steps/${stepId}`, body); }
   deleteStep(taskId: string, stepId: string): Promise<void> { return this.request<void>('DELETE', `/api/tasks/${taskId}/steps/${stepId}`); }

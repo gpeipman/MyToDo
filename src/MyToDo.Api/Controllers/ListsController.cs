@@ -12,8 +12,8 @@ namespace MyToDo.Api.Controllers;
 public sealed class ListsController(IDispatcher dispatcher) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ListPayload>>> Get(CancellationToken cancellationToken) =>
-        Ok(await dispatcher.Dispatch(new GetListsQuery(), cancellationToken));
+    public async Task<ActionResult<IReadOnlyList<ListPayload>>> Get([FromQuery] DateTime? changedSinceUtc, CancellationToken cancellationToken) =>
+        Ok(await dispatcher.Dispatch(new GetListsQuery(changedSinceUtc), cancellationToken));
 
     [HttpPost]
     public async Task<ActionResult<ListPayload>> Create([FromBody] CreateListRequest request, CancellationToken cancellationToken) =>

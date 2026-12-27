@@ -12,8 +12,21 @@ public sealed class GetListsHandler(IAppDbContext db, ICurrentUserService curren
     public async Task<IReadOnlyList<ListPayload>> Handle(GetListsQuery request, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAuthenticated) throw new UnauthorizedAppException();
-        var lists = await db.TaskLists.AsNoTracking()
-            .Where(l => l.OwnerId == currentUser.UserId && l.DeletedAtUtc == null)
+
+        var query = db.TaskLists.AsNoTracking()
+            .Where(l => l.OwnerId == currentUser.UserId);
+
+        if (request.ChangedSinceUtc.HasValue)
+        {
+            var sinceUtc = DateTime.SpecifyKind(request.ChangedSinceUtc.Value, DateTimeKind.Utc);
+            query = query.Where(l => l.UpdatedAtUtc >= sinceUtc);
+        }
+        else
+        {
+            query = query.Where(l => l.DeletedAtUtc == null);
+        }
+
+        var lists = await query
             .OrderBy(l => l.Name)
             .ToListAsync(cancellationToken);
         return lists.Select(PayloadMapper.ToPayload).ToList();
