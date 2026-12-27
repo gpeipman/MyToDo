@@ -39,6 +39,40 @@ public sealed class CreateListHandlerTests
     }
 
     [Fact]
+    public async Task Handle_DuplicateNameForSameOwner_ThrowsBadRequest_AndDoesNotSave()
+    {
+        // Arrange
+        var existing = TestData.List(OwnerId, name: "Groceries", isDefault: false);
+        var db = TestDb.Create(lists: [existing]);
+        var handler = new CreateListHandler(db.Object, new FakeCurrentUser(OwnerId));
+
+        // Act & Assert
+        var error = await Assert.ThrowsAsync<BadRequestException>(() =>
+            handler.Handle(new CreateListCommand(TestData.CreateList("  groceries  ")), CancellationToken.None));
+
+        Assert.Equal("A list with this name already exists.", error.Message);
+        db.VerifySaved(Times.Never());
+    }
+
+    [Fact]
+    public async Task Handle_NameMatchingDeletedListOrOtherOwner_SavesList()
+    {
+        // Arrange
+        var deleted = TestData.List(OwnerId, name: "Groceries", isDefault: false, deletedAtUtc: TestData.Now);
+        var otherOwner = TestData.List(Guid.NewGuid(), name: "Groceries", isDefault: false);
+        var db = TestDb.Create(lists: [deleted, otherOwner]);
+        var handler = new CreateListHandler(db.Object, new FakeCurrentUser(OwnerId));
+
+        // Act
+        var payload = await handler.Handle(
+            new CreateListCommand(TestData.CreateList("Groceries")), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Groceries", payload.Name);
+        db.VerifySaved(Times.Once());
+    }
+
+    [Fact]
     public async Task Handle_TrimsName_AndSetsOwner()
     {
         // Arrange

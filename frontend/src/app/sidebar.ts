@@ -17,6 +17,7 @@ import { AuthService } from './core/auth-service';
 import { EditorService } from './core/editor-service';
 import { TaskService, compareLists } from './core/task-service';
 import { setSignalValue } from './app-adapters';
+import { listSlug } from './ui-utils';
 
 @Component({
   selector: 'app-sidebar',
@@ -35,6 +36,7 @@ export class Sidebar {
   private readonly injector = inject(Injector);
   protected readonly router = inject(Router);
 
+  protected readonly listSlug = listSlug;
   protected readonly adding = signal(false);
   protected readonly newName = signal('');
   protected readonly editingId = signal<string | null>(null);
@@ -147,7 +149,14 @@ export class Sidebar {
 
   protected commitRename(id: string): void {
     const name = this.draftName().trim();
-    if (name && this.editingId() === id) void this.task.renameList(id, name);
+    if (name && this.editingId() === id) {
+      const previousSlug = listSlug(this.task.lists().find(list => list.id === id)?.name ?? '');
+      void this.task.renameList(id, name).then((updated) => {
+        if (previousSlug && this.isListUrl(previousSlug)) {
+          void this.router.navigate(['/lists', listSlug(updated.name)]);
+        }
+      });
+    }
     this.editingId.set(null);
   }
 
@@ -161,14 +170,20 @@ export class Sidebar {
 
   protected removeList(id: string): void {
     if (!window.confirm('Delete this list? Tasks in it are not deleted, but will become unassigned.')) return;
+    const slug = listSlug(this.task.lists().find(list => list.id === id)?.name ?? '');
     void this.task.deleteList(id);
-    if (this.router.url.includes(`/lists/${id}`)) {
+    if (slug && this.isListUrl(slug)) {
       void this.router.navigate(['/tasks', 'all']);
     }
   }
 
   protected count(key: string): number {
     return this.counts()[key] ?? 0;
+  }
+
+  private isListUrl(slug: string): boolean {
+    const segments = this.router.url.split('?')[0].split('/');
+    return segments[1] === 'lists' && decodeURIComponent(segments[2] ?? '') === slug;
   }
 
   private inputValue(event: Event): string {

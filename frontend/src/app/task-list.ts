@@ -10,6 +10,7 @@ import {
   formatDateTime,
   formatDue,
   fromLocalInputs,
+  listSlug,
   todayInputDate,
 } from './ui-utils';
 
@@ -34,8 +35,11 @@ export class TaskList {
 
   protected readonly view = computed(() => {
     const params = this.paramMap();
-    const listId = params.get('listId');
-    if (listId) return { listId } as const;
+    const slug = params.get('slug');
+    if (slug) {
+      const list = this.lists().find((item) => listSlug(item.name) === slug);
+      return list ? ({ listId: list.id } as const) : 'all';
+    }
     return viewOf(params.get('filter') ?? 'all');
   });
   protected readonly selectedListId = computed(() => {

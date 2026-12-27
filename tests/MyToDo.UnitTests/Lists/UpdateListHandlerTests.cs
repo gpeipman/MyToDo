@@ -52,6 +52,45 @@ public sealed class UpdateListHandlerTests
     }
 
     [Fact]
+    public async Task Handle_DuplicateNameForSameOwner_ThrowsBadRequest_AndDoesNotSave()
+    {
+        // Arrange
+        var target = TestData.List(OwnerId, name: "Target", isDefault: false);
+        var existing = TestData.List(OwnerId, name: "Groceries", isDefault: false);
+        var db = TestDb.Create(lists: [target, existing]);
+        var handler = new UpdateListHandler(db.Object, new FakeCurrentUser(OwnerId));
+
+        // Act & Assert
+        var error = await Assert.ThrowsAsync<BadRequestException>(() =>
+            handler.Handle(new UpdateListCommand(target.Id, TestData.UpdateList("  groceries  ")), CancellationToken.None));
+
+        Assert.Equal("A list with this name already exists.", error.Message);
+        Assert.Equal("Target", target.Name);
+        db.VerifySaved(Times.Never());
+    }
+
+    [Fact]
+    public async Task Handle_NameMatchingDeletedListOrOwnCurrentName_SavesList()
+    {
+        // Arrange
+        var target = TestData.List(OwnerId, name: "Tasks", isDefault: false);
+        var deleted = TestData.List(OwnerId, name: "Groceries", isDefault: false, deletedAtUtc: TestData.Now);
+        var db = TestDb.Create(lists: [target, deleted]);
+        var handler = new UpdateListHandler(db.Object, new FakeCurrentUser(OwnerId));
+
+        // Act
+        var sameName = await handler.Handle(
+            new UpdateListCommand(target.Id, TestData.UpdateList("tasks")), CancellationToken.None);
+        var reusedDeletedName = await handler.Handle(
+            new UpdateListCommand(target.Id, TestData.UpdateList("Groceries")), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("tasks", sameName.Name);
+        Assert.Equal("Groceries", reusedDeletedName.Name);
+        db.VerifySaved(Times.Exactly(2));
+    }
+
+    [Fact]
     public async Task Handle_CannotUnmarkDefaultList()
     {
         // Arrange

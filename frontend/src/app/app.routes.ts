@@ -14,7 +14,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tasks/all' },
       { path: 'tasks/:filter', component: TaskList },
-      { path: 'lists/:listId', component: TaskList },
+      { path: 'lists/:slug', component: TaskList },
     ],
   },
   { path: '**', redirectTo: 'tasks/all' },

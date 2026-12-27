@@ -96,7 +96,7 @@
         } @else {
           <a
             class="nav-item list-nav"
-            [routerLink]="['/lists', list.id]"
+            [routerLink]="['/lists', listSlug(list.name)]"
             routerLinkActive="active"
             (click)="onNavigate()"
           >

@@ -19,6 +19,13 @@ public sealed class UpdateListHandler(IAppDbContext db, ICurrentUserService curr
         var name = (request.Request.Name ?? string.Empty).Trim();
         if (name.Length == 0) throw new BadRequestException("A list name is required.");
 
+        var normalizedName = name.ToLowerInvariant();
+        if (await db.TaskLists.AnyAsync(
+                l => l.OwnerId == currentUser.UserId && l.DeletedAtUtc == null &&
+                    l.Id != list.Id && l.Name.ToLower() == normalizedName,
+                cancellationToken))
+            throw new BadRequestException("A list with this name already exists.");
+
         var makeDefault = request.Request.IsDefault ?? list.IsDefault;
         if (!makeDefault && list.IsDefault)
             throw new BadRequestException("A default list cannot be unmarked. Make another list the default instead.");

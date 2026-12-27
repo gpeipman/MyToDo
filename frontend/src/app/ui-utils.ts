@@ -1,5 +1,14 @@
 /** Small, dependency-free formatting helpers shared by the UI components. */
 
+/** URL-safe slug derived from a unique list name (e.g. "Blog" -> "blog"). */
+export function listSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export function toDateInput(iso: string | null | undefined): string {
   if (!iso) return '';
