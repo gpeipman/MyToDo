@@ -136,9 +136,6 @@ describe('Classic REST data access', () => {
     await load;
 
     const refresh = service.refresh({ delta: true, requestedAtMs: Date.parse('2026-01-01T00:05:00Z') });
-    await new Promise(r => setTimeout(r, 0));
-    const pending = http.match(() => true).map(r => r.request.method + ' ' + r.request.urlWithParams);
-    console.log('PENDING=' + JSON.stringify(pending));
     const listsReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/lists'));
     const tasksReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/tasks'));
     const subtasksReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/subtasks'));
@@ -177,9 +174,6 @@ describe('Classic REST data access', () => {
     await load;
 
     const refresh = service.refresh({ delta: true, requestedAtMs: Date.parse('2026-01-01T00:05:00Z') });
-    await new Promise(r => setTimeout(r, 0));
-    const pending = http.match(() => true).map(r => r.request.method + ' ' + r.request.urlWithParams);
-    console.log('PENDING=' + JSON.stringify(pending));
     const listsReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/lists'));
     const tasksReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/tasks'));
     const subtasksReq = http.expectOne((r) => r.url.startsWith('http://api.test/api/subtasks'));
