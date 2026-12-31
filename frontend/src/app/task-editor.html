@@ -40,21 +40,27 @@
           >{{ important() ? '★' : '☆' }}</button>
         </div>
 
-        <div class="step-add">
-          <span class="step-plus" aria-hidden="true">＋</span>
+        <form class="step-add" (submit)="onStepSubmit($event)">
+          <button
+            class="icon-btn step-plus"
+            type="submit"
+            aria-label="Add step"
+            title="Add step"
+            [disabled]="!newStep().trim()"
+          >＋</button>
           <input
             class="inline-add"
             type="text"
+            enterkeyhint="done"
             placeholder="Add a step"
             aria-label="New checklist step"
             [value]="newStep()"
             (input)="onNewStep($event)"
-            (keydown.enter)="addStep()"
           >
           @if (stepProgress().total > 0) {
             <span class="chip">{{ stepProgress().done }}/{{ stepProgress().total }}</span>
           }
-        </div>
+        </form>
 
         @if (steps().length > 0) {
           <ul class="steps-list">

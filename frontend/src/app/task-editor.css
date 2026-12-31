@@ -118,10 +118,15 @@
 }
 
 .step-plus {
-  width: 22px;
+  flex: none;
+  width: 32px;
+  height: 32px;
   color: var(--brand);
   font-size: 1rem;
-  text-align: center;
+}
+
+.step-plus:disabled {
+  opacity: 0.45;
 }
 
 .inline-add {

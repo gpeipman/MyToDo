@@ -72,7 +72,19 @@ export class TaskEditor {
   protected toggleImportant(): void { this.important.update(v => !v); }
   protected onMyDay(event: Event): void { this.myDay.set(event.target instanceof HTMLInputElement ? event.target.checked : false); }
   protected onNewStep(event: Event): void { this.newStep.set(this.inputValue(event)); }
-  protected async addStep(): Promise<void> { const title = this.newStep().trim(); const id = this.taskItem()?.id; if (!title || !id) return; await this.task.addSubtask(id, title); this.newStep.set(''); }
+  protected onStepSubmit(event: Event): void { event.preventDefault(); void this.addStep(); }
+  protected async addStep(): Promise<void> {
+    const title = this.newStep().trim();
+    const id = this.taskItem()?.id;
+    if (!title || !id) return;
+    this.saveError.set('');
+    try {
+      await this.task.addSubtask(id, title);
+      this.newStep.set('');
+    } catch (err) {
+      this.saveError.set(err instanceof ApiError ? err.message : 'Could not add the step.');
+    }
+  }
   protected async toggleStep(step: Subtask): Promise<void> { await this.task.updateSubtask(step.id, { isCompleted: !step.isCompleted } as never); }
   protected async onStepTitle(step: Subtask, event: Event): Promise<void> { const title = this.inputValue(event).trim(); if (!title || title === step.title) return; await this.task.updateSubtask(step.id, { title } as never); }
   protected async deleteStep(id: string): Promise<void> { await this.task.deleteSubtask(id); }
