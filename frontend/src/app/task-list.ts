@@ -183,6 +183,7 @@ export class TaskList {
   }
 
   protected remove(task: TaskItem): void {
+    if (!window.confirm('Delete this task?')) return;
     this.runBusy(task.id, () => this.task.deleteTask(task.id));
   }
 

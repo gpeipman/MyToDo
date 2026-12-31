@@ -60,7 +60,12 @@ export class TaskEditor {
     }
   }
 
-  protected async deleteTask(): Promise<void> { const item = this.taskItem(); if (!item) return; await this.task.deleteTask(item.id); this.close(); }
+  protected async deleteTask(): Promise<void> {
+    const item = this.taskItem();
+    if (!item || !window.confirm('Delete this task?')) return;
+    await this.task.deleteTask(item.id);
+    this.close();
+  }
   protected onTitle(event: Event): void { this.title.set(this.inputValue(event)); }
   protected onNotes(event: Event): void { this.notes.set(event.target instanceof HTMLTextAreaElement ? event.target.value : ''); }
   protected onDue(event: Event): void { this.dueDate.set(this.inputValue(event)); }

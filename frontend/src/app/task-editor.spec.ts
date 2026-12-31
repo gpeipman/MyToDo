@@ -19,18 +19,20 @@ function makeTask(): TaskItem {
 describe('TaskEditor new step', () => {
   let editor: EditorService;
   let addSubtask: ReturnType<typeof vi.fn>;
+  let deleteTask: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     editor = new EditorService();
     editor.open(makeTask());
     addSubtask = vi.fn().mockResolvedValue({} as Subtask);
+    deleteTask = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       imports: [TaskEditor],
       providers: [
         TaskEditor,
         { provide: EditorService, useValue: editor },
-        { provide: TaskService, useValue: { lists: signal([]), subtasks: signal([]), addSubtask } },
+        { provide: TaskService, useValue: { lists: signal([]), subtasks: signal([]), addSubtask, deleteTask } },
       ],
     });
   });
@@ -85,5 +87,35 @@ describe('TaskEditor new step', () => {
     expect(addSubtask).toHaveBeenCalledTimes(1);
     expect(addSubtask).toHaveBeenCalledWith(taskId, 'Proofread');
     expect(editor.newStep()).toBe('');
+  });
+
+  it('asks for confirmation and deletes the task when confirmed', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const fixture = TestBed.createComponent(TaskEditor);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.editor-foot .danger') as HTMLButtonElement;
+
+    button.click();
+    await Promise.resolve();
+
+    expect(confirmSpy).toHaveBeenCalledWith('Delete this task?');
+    expect(deleteTask).toHaveBeenCalledWith(taskId);
+    expect(editor.item()).toBeNull();
+    confirmSpy.mockRestore();
+  });
+
+  it('keeps the task when the delete confirmation is declined', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const fixture = TestBed.createComponent(TaskEditor);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.editor-foot .danger') as HTMLButtonElement;
+
+    button.click();
+    await Promise.resolve();
+
+    expect(confirmSpy).toHaveBeenCalledWith('Delete this task?');
+    expect(deleteTask).not.toHaveBeenCalled();
+    expect(editor.item()?.id).toBe(taskId);
+    confirmSpy.mockRestore();
   });
 });

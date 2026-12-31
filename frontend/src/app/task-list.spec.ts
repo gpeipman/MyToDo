@@ -57,3 +57,39 @@ describe('TaskList route slug', () => {
     expect(component['filteredTasks']().map(t => t.title)).toEqual(['Blog post', 'Groceries']);
   });
 });
+
+describe('TaskList delete confirmation', () => {
+  beforeEach(() => {
+    setup(convertToParamMap({ slug: 'blog' }));
+  });
+
+  function clickDelete(): ReturnType<typeof vi.fn> {
+    const deleteTask = vi.spyOn(TestBed.inject(TaskService), 'deleteTask').mockResolvedValue();
+    const fixture = TestBed.createComponent(TaskList);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('[data-testid="task-delete"]') as HTMLButtonElement;
+    button.click();
+    return deleteTask;
+  }
+
+  it('asks for confirmation and deletes the task when confirmed', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    const deleteTask = clickDelete();
+    await Promise.resolve();
+
+    expect(confirmSpy).toHaveBeenCalledWith('Delete this task?');
+    expect(deleteTask).toHaveBeenCalledWith('t1');
+    confirmSpy.mockRestore();
+  });
+
+  it('does not delete the task when confirmation is declined', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    const deleteTask = clickDelete();
+
+    expect(confirmSpy).toHaveBeenCalledWith('Delete this task?');
+    expect(deleteTask).not.toHaveBeenCalled();
+    confirmSpy.mockRestore();
+  });
+});
